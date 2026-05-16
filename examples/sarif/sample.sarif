@@ -1,0 +1,197 @@
+{
+  "$schema": "https://docs.oasis-open.org/sarif/sarif/v2.1.0/cos02/schemas/sarif-schema-2.1.0.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "SecurityScanner",
+          "version": "1.0.0",
+          "informationUri": "https://example.com/securityscanner",
+          "rules": [
+            {
+              "id": "SEC001",
+              "shortDescription": { "text": "SQL injection via string concatenation" },
+              "fullDescription": { "text": "User input is concatenated into a SQL query without parameterization." },
+              "defaultConfiguration": { "level": "error" },
+              "help": {
+                "text": "Use parameterized queries or a query builder that binds user input as data.",
+                "markdown": "Use **parameterized queries** or a query builder that binds user input as data."
+              },
+              "properties": {
+                "tags": ["security", "CWE-89"],
+                "security-severity": "9.1"
+              }
+            },
+            {
+              "id": "SEC002",
+              "shortDescription": { "text": "Cross-site scripting via innerHTML" },
+              "fullDescription": { "text": "Untrusted data is inserted into the DOM through innerHTML without sanitization." },
+              "defaultConfiguration": { "level": "error" },
+              "help": {
+                "text": "Use textContent or a vetted sanitizer such as DOMPurify."
+              },
+              "properties": {
+                "tags": ["security", "CWE-79"],
+                "security-severity": "8.4"
+              }
+            },
+            {
+              "id": "SEC003",
+              "shortDescription": { "text": "Path traversal via unvalidated filename" },
+              "fullDescription": { "text": "A filename from a request is used to open a file without validation." },
+              "defaultConfiguration": { "level": "warning" },
+              "help": {
+                "text": "Normalize the path and verify the resolved path is within an allowed directory."
+              },
+              "properties": {
+                "tags": ["security", "CWE-22"],
+                "security-severity": "7.5"
+              }
+            },
+            {
+              "id": "SEC004",
+              "shortDescription": { "text": "Weak hashing algorithm" },
+              "fullDescription": { "text": "MD5 is used for password verification." },
+              "defaultConfiguration": { "level": "warning" },
+              "help": {
+                "text": "Use Argon2id, scrypt, or bcrypt for password hashing."
+              },
+              "properties": {
+                "tags": ["security"],
+                "security-severity": "5.5"
+              }
+            }
+          ]
+        }
+      },
+      "results": [
+        {
+          "ruleId": "SEC001",
+          "level": "error",
+          "message": { "text": "User input from request.form is concatenated into a SQL query." },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": { "uri": "src/auth/login.py" },
+                "region": {
+                  "startLine": 42,
+                  "endLine": 44,
+                  "snippet": { "text": "query = \"SELECT * FROM users WHERE name='\" + request.form['name'] + \"'\"" }
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "SEC002",
+          "level": "error",
+          "message": { "text": "Response data inserted into the DOM via innerHTML without escaping." },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": { "uri": "src/api/handlers.js" },
+                "region": {
+                  "startLine": 88,
+                  "endLine": 88,
+                  "snippet": { "text": "container.innerHTML = response.html;" }
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "SEC003",
+          "level": "warning",
+          "message": { "text": "Filename parameter from request is opened without normalization." },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": { "uri": "src/api/handlers.js" },
+                "region": {
+                  "startLine": 145,
+                  "endLine": 146
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "SEC003",
+          "level": "warning",
+          "message": { "text": "Path joined with user-controlled filename." },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": { "uri": "src/utils/files.py" },
+                "region": {
+                  "startLine": 30
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "SEC004",
+          "level": "warning",
+          "message": { "text": "MD5 used to hash password." },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": { "uri": "src/auth/login.py" },
+                "region": {
+                  "startLine": 110
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "SEC004",
+          "level": "note",
+          "message": { "text": "MD5 used to compute a non-security checksum." },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": { "uri": "src/utils/cache.py" },
+                "region": {
+                  "startLine": 17
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "SEC003",
+          "level": "note",
+          "message": { "text": "Path concatenation without explicit validation." },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": { "uri": "src/utils/files.py" },
+                "region": {
+                  "startLine": 88
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "SEC004",
+          "level": "none",
+          "message": { "text": "MD5 used in test fixture; suppressed." },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": { "uri": "tests/fixtures/hash_fixture.py" },
+                "region": {
+                  "startLine": 5
+                }
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

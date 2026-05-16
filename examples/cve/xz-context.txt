@@ -1,0 +1,23 @@
+CVE-2024-3094 — xz-utils backdoor (March 2024)
+
+A backdoor was introduced into the xz-utils compression library in versions
+5.6.0 and 5.6.1 by a long-trusted maintainer. The malicious code was hidden
+across test fixtures and build scripts in a way that only activated when the
+library was built into the liblzma shared object under specific conditions.
+On systems where the SSH daemon was linked against liblzma (via
+libsystemd), the backdoor hooked sshd's authentication path and allowed
+remote code execution as root to a holder of a specific private key.
+
+The issue was discovered by a Microsoft engineer who noticed unusual CPU
+usage and timing differences during sshd connection setup. Major Linux
+distributions confirmed that the affected versions had reached pre-release
+channels — Debian unstable, Fedora Rawhide, Kali rolling, and openSUSE
+Tumbleweed — but had not yet shipped in stable releases. The compromised
+versions were withdrawn within days of disclosure.
+
+Defenders should inventory liblzma versions across the fleet, downgrade to
+5.4.x or apply distribution-supplied patched builds, and treat any host
+that ran 5.6.0 or 5.6.1 as potentially compromised pending forensic
+review. Because exploitation required a private key held only by the
+threat actor, opportunistic mass exploitation was not observed before
+the backdoor was removed.
